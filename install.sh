@@ -20,6 +20,8 @@ ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 fail() { printf '  \033[31m✗\033[0m %s\n' "$*"; echo; echo "Paste this into Claude Code for help:"; echo "  Fix Dot on AI Studio for me: https://github.com/$REPO"; exit 1; }
 quit_app() { osascript -e 'tell application id "ai.dotonai.studio" to quit' >/dev/null 2>&1 || true; sleep 1; }
 version_of() { /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$1/Contents/Info.plist" 2>/dev/null || echo none; }
+# move to the Trash without asking for Finder permission; never overwrite something already in the Trash
+trash() { local n d; n="$(basename "$1")"; d="$HOME/.Trash/$n"; [ -e "$d" ] && d="$HOME/.Trash/$n $(date +%H.%M.%S)"; mkdir -p "$HOME/.Trash"; mv "$1" "$d"; }
 fetch() { case "$RELEASE" in file://*) cp "${RELEASE#file://}/$1" "$2" ;; *) curl -fsSL --connect-timeout 15 "$RELEASE/$1" -o "$2" ;; esac; }
 
 [ "$(uname -s)" = "Darwin" ] || fail "This installer is for macOS."
@@ -36,9 +38,10 @@ case "${1:-}" in
   --remove)
     say "Removing Dot on AI Studio"
     quit_app
-    if [ -d "$APP" ]; then osascript -e "tell application \"Finder\" to delete POSIX file \"$APP\"" >/dev/null && ok "App moved to the Trash"; else ok "App was not installed"; fi
-    [ -d "$STUDIO/.engine" ] && osascript -e "tell application \"Finder\" to delete POSIX file \"$STUDIO/.engine\"" >/dev/null && ok "Video engine moved to the Trash"
-    [ -d "$DATA" ] && osascript -e "tell application \"Finder\" to delete POSIX file \"$DATA\"" >/dev/null && ok "App settings moved to the Trash"
+    if [ -d "$APP" ]; then trash "$APP" && ok "App moved to the Trash"; else ok "App was not installed"; fi
+    [ -d "$APP.old" ] && trash "$APP.old"
+    if [ -d "$STUDIO/.engine" ]; then trash "$STUDIO/.engine" && ok "Video engine moved to the Trash"; fi
+    if [ -d "$DATA" ]; then trash "$DATA" && ok "App settings moved to the Trash"; fi
     ok "Your videos are still in $STUDIO/Videos. Delete that folder yourself if you want them gone."
     exit 0 ;;
 esac
