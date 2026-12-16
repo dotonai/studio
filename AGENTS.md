@@ -12,37 +12,40 @@ Speak plainly and briefly. The member may be a beginner. Ask before every step t
 | Write a Dot on AI Studio test report for me: … | Report |
 
 ## Rules
-1. Run Claude Code on **this computer**, not in a cloud environment. If you are in the cloud, stop and say so.
-2. Read `install.sh` (Mac) or `install.ps1` (Windows) **before** you run it, and tell the member in one line what it does.
-3. Never ask for a password, never use `sudo`, never install anything outside the home folder.
-4. Never switch off antivirus, firewall or other security settings.
-5. Show real errors. Do not guess. If something fails twice, write a report (section Report).
-6. Keep the member's own files. The studio folder `~/Dot on AI Studio` is never deleted, except in Remove after a clear yes.
+1. Run on **this computer** (Local), not in a cloud environment. If you are in the cloud, stop and say so.
+2. Download `install.sh` from `https://raw.githubusercontent.com/dotonai/studio/main/install.sh`, read it **before** you run it,
+   and tell the member in one line what it does.
+3. Never ask for a password, never use `sudo`. The app goes into `~/Applications`; everything else stays in the home folder.
+4. Never switch off antivirus, firewall, Gatekeeper or other security settings, and never remove quarantine flags by hand.
+5. Show real errors. Do not guess. If something fails twice, go to Report.
+6. Keep the member's videos. `~/Dot on AI Studio/Videos` is never deleted by you.
 7. End with a short table: what was done, what worked, what the member does next.
 
 ## Set up
-1. Check: operating system, processor, free disk space (needs about 3 GB), whether Node.js 18+ exists.
-2. Download `install.sh` from `https://raw.githubusercontent.com/dotonai/studio/main/install.sh`, read it, then run it with `bash`.
-   It installs a private Node.js into `~/.dotonai` only if needed (checksum verified), creates `~/Dot on AI Studio`,
-   installs Remotion (which brings its own FFmpeg) and renders `out/test.mp4`.
-3. Check that `~/Dot on AI Studio/out/test.mp4` exists and is larger than 50 KB, then open it so the member sees it.
-4. Tell the member: "Your studio is ready. Next lesson: First launch."
+1. Check: macOS 12 or newer, processor, at least 3 GB free.
+2. Run `bash install.sh`. It downloads the app, checks its SHA-256, installs it into `~/Applications` and opens it.
+3. Tell the member: "The app is open. It sets up the rest itself (about three minutes). Follow the lesson First launch."
+   The app installs Node.js, the video engine and asks them to sign in to Claude. You do not do those steps.
 
 ## Update
-1. Read `~/.dotonai/status.json` and tell the member the installed versions.
-2. In the studio folder run `npm install remotion@latest @remotion/cli@latest`, then render the test video again.
-3. Download new styles from `styles/` of this repository into `~/Dot on AI Studio/styles/` without overwriting files the member changed.
+Run `bash install.sh` again. It replaces the app only if a newer version exists. Videos and settings stay.
+(The app also updates itself when it runs from an Applications folder.)
 
 ## Fix
-1. Read `~/.dotonai/npm-error.log` and `~/.dotonai/render-error.log` if they exist. Explain the error in one line.
-2. Fix only that. Typical: no internet, too little disk space, Node.js too old, a broken `node_modules` (delete it and run `npm install` again).
-3. Render the test video again. If it still fails, go to Report.
+1. Run `bash install.sh --status` and explain the result in one or two lines.
+2. Typical fixes:
+   - The app does not open or shows an empty window: run `bash install.sh` again (it installs a fresh copy, videos stay).
+   - "The preview could not start": tell the member to open the app's Settings (gear, top right) and press "Set up everything".
+   - Claude says it is not signed in: run `claude auth status`. If signed out, tell the member to press "Sign in" in the app's Settings.
+3. If it still fails, go to Report.
 
 ## Remove
-1. Say exactly what will be deleted: `~/Dot on AI Studio` (including the member's videos) and `~/.dotonai`.
-2. Ask for a clear yes. Offer to keep the studio folder and remove only `~/.dotonai`.
-3. Delete what the member agreed to. Nothing else was installed.
+1. Say exactly what happens: `bash install.sh --remove` moves the app, its settings and the video engine (about 700 MB) to the Trash.
+   The member's videos in `~/Dot on AI Studio/Videos` stay.
+2. Ask for a clear yes, then run it.
+3. Only if the member asks in so many words to delete the videos too, move `~/Dot on AI Studio` to the Trash as well.
 
 ## Report
-Write a short report the member can post in the community. Never include their name, email, passwords or file contents.
-Include: operating system and version, processor, Node.js version, Remotion version, which step failed, the last 20 lines of the error log, what you already tried.
+Write a short report the member can paste in the community. Never include names, email addresses, passwords or file contents.
+Include: the output of `bash install.sh --status`, `claude --version`, which step failed in the app, the exact words the app showed,
+what was already tried. Ask the member two short questions: what they did right before it failed, and what they expected.

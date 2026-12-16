@@ -1,33 +1,34 @@
 # Dot on AI Studio
 
-Your own video studio on your computer: one folder, a few free tools and our video styles.
-Your own Claude builds the videos inside it. Made for members of the [Dot on AI community](https://www.skool.com/dot-on-ai-4217).
+Your own AI video studio on your Mac. You describe a video in plain words, Claude builds it, you watch it in a live preview
+and export an MP4. Made for members of the [Dot on AI community](https://www.skool.com/dot-on-ai-4217).
 
-## Set it up
+## Install
 
-Open the Claude app, go to the **Code** tab, choose **this computer**, and paste:
+Open the Claude app, go to the **Code** tab, choose **Local**, and paste:
 
 ```
 Set up Dot on AI Studio for me: https://github.com/dotonai/studio
 ```
 
-Your Claude reads the instructions in `AGENTS.md`, installs the free tools and renders a five-second test video.
-
-Without Claude, on a Mac, in Terminal:
+Without Claude, in Terminal:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/dotonai/studio/main/install.sh | bash
 ```
 
-## What it installs
+The app opens and sets up the rest itself on first launch: Node.js, the video engine and your Claude sign-in.
 
-| What | Where | Why |
-|---|---|---|
-| Node.js (only if you have no Node.js 18+) | `~/.dotonai/node` | runs the video code |
-| Remotion, with its own FFmpeg | `~/Dot on AI Studio/node_modules` | builds, previews and renders videos |
-| Studio folder | `~/Dot on AI Studio` | your videos, styles and projects |
+## What goes where
 
-No password, no `sudo`, nothing outside your home folder.
+| What | Where |
+|---|---|
+| The app | `~/Applications/Dot on AI Studio.app` |
+| Your videos | `~/Dot on AI Studio/Videos` (normal folders you can open in Finder) |
+| Video engine (Remotion, about 700 MB) | `~/Dot on AI Studio/.engine` |
+| Node.js (only for this app) and settings | `~/Library/Application Support/Dot on AI Studio` |
+
+No password, no `sudo`. The AI is your own Claude plan (Pro or Max).
 
 ## Other sentences
 
@@ -40,5 +41,5 @@ Write a Dot on AI Studio test report for me: https://github.com/dotonai/studio
 
 ## Licences
 
-Remotion has its own licence: free for individuals and small companies, larger companies need a company licence.
-See [remotion.dev/license](https://www.remotion.dev/license). Node.js is MIT licensed.
+Remotion has its own licence: free for individuals and small companies; larger companies need a company licence.
+See [remotion.dev/license](https://www.remotion.dev/license). Node.js is MIT licensed. Electron is MIT licensed.
