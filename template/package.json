@@ -1,0 +1,16 @@
+{
+  "name": "dot-on-ai-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Your Dot on AI Studio. Claude builds your videos in here.",
+  "scripts": {
+    "studio": "remotion studio",
+    "test-video": "remotion render TestVideo out/test.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  }
+}
