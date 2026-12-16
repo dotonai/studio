@@ -77,5 +77,5 @@ fi
 
 [ -z "${DOTONAI_NO_OPEN:-}" ] && open "$APP"
 echo
-say "Done. Dot on AI Studio is open."
+if [ -z "${DOTONAI_NO_OPEN:-}" ]; then say "Done. Dot on AI Studio is open."; else say "Done. Dot on AI Studio is installed."; fi
 echo "  It finishes the setup itself in about three minutes. Next lesson: First launch."
