@@ -48,7 +48,7 @@ case "${1:-}" in
 esac
 
 say "Dot on AI Studio – install"
-ARCH="$(uname -m)"; case "$ARCH" in arm64) ok "Mac with Apple chip" ;; x86_64) fail "This Mac has an Intel processor. Dot on AI Studio needs a Mac with Apple chip (M1 or newer) for now." ;; *) fail "Unknown processor: $ARCH" ;; esac
+ARCH="$(uname -m)"; case "$ARCH" in arm64) ok "Mac with Apple chip" ;; x86_64) ARCH=x64; ok "Mac with Intel processor" ;; *) fail "Unknown processor: $ARCH" ;; esac
 MAJOR=$(sw_vers -productVersion | cut -d. -f1); [ "$MAJOR" -ge 12 ] || fail "macOS 12 or newer is needed (you have $(sw_vers -productVersion))."
 FREE_GB=$(df -g "$HOME" | awk 'NR==2 {print $4}'); [ "${FREE_GB:-0}" -ge 3 ] || fail "Only ${FREE_GB} GB free. The studio needs about 3 GB."
 ok "macOS $(sw_vers -productVersion), ${FREE_GB} GB free"
