@@ -1,0 +1,61 @@
+# The app's own Windows update: an installed older version is swapped for a newer one with the exact
+# PowerShell the newer app ships (main/winswap.js), while the old app is running. Run by hand from the Actions tab.
+name: Windows update test
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: Installed version tag (older)
+        required: true
+      to:
+        description: Version tag to update to
+        required: true
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the older version
+        shell: powershell
+        env:
+          DOTONAI_NO_OPEN: '1'
+          DOTONAI_RELEASE_URL: https://github.com/dotonai/studio/releases/download/${{ inputs.from }}
+        run: .\install.ps1
+      - name: Download the newer version and its update script
+        shell: bash
+        run: |
+          B=https://github.com/dotonai/studio/releases/download/${{ inputs.to }}
+          curl -fsSL "$B/manifest.json" -o "$RUNNER_TEMP/m.json"
+          NAME=$(node -p "require(process.argv[1]).packages.find(p=>p.platform==='win32').name" "$RUNNER_TEMP/m.json")
+          curl -fsSL "$B/$NAME" -o "$RUNNER_TEMP/new.zip"
+          mkdir -p "$RUNNER_TEMP/new" && cd "$RUNNER_TEMP/new" && tar -xf ../new.zip
+          npx --yes @electron/asar extract "$RUNNER_TEMP/new/Dot on AI Studio/resources/app.asar" "$RUNNER_TEMP/newapp"
+      - name: Start the old app, update it the way the app does
+        shell: powershell
+        run: |
+          $app = "$env:LOCALAPPDATA\Programs\Dot on AI Studio"
+          $exe = Join-Path $app 'Dot on AI Studio.exe'
+          "before: " + (Get-Item $exe).VersionInfo.ProductVersion
+          $p = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 15
+          $env:APP = $app; $env:PID_OLD = $p.Id; $env:NEW = "$env:RUNNER_TEMP\new\Dot on AI Studio"
+          # exactly as the app starts it (main/updater.js): node spawns PowerShell with the script as -Command, detached
+          node -e "import('file:///' + process.env.RUNNER_TEMP.replace(/\\/g,'/') + '/newapp/main/winswap.js').then(m => { const ps = m.winSwapScript(Number(process.env.PID_OLD), process.env.APP, 'Dot on AI Studio.exe', process.env.NEW); console.log(ps); require('child_process').spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', ps], {detached: true, stdio: 'ignore', windowsHide: true}).unref(); })"
+          Start-Sleep -Seconds 2
+          Stop-Process -Id $p.Id   # the app quits itself after "Restart to update"
+          $want = (Get-Content "$env:RUNNER_TEMP\m.json" -Raw | ConvertFrom-Json).version
+          for ($i = 0; $i -lt 90; $i++) {
+            Start-Sleep -Seconds 1
+            if ((Test-Path $exe) -and (Get-Item $exe).VersionInfo.ProductVersion -eq $want -and (Get-Process | Where-Object { $_.Path -eq $exe })) { break }
+          }
+          "after: " + (Get-Item $exe).VersionInfo.ProductVersion
+          if ((Get-Item $exe).VersionInfo.ProductVersion -ne $want) { throw "not updated" }
+          if (-not (Get-Process | Where-Object { $_.Path -eq $exe })) { throw "new version did not start" }
+          if (Test-Path "$app.old") { throw "old copy left behind" }
+          'Updated and running: ' + $want
