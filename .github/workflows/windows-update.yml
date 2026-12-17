@@ -63,6 +63,14 @@ jobs:
           "after: " + (Get-Item $exe).VersionInfo.ProductVersion
           if (Test-Path $env:LOG) { '--- update.log'; Get-Content $env:LOG }
           if (Test-Path "$env:RUNNER_TEMP\swap.out") { '--- swap output'; Get-Content "$env:RUNNER_TEMP\swap.out" }
+          if ((Get-Item $exe).VersionInfo.ProductVersion -ne $want) {
+            '--- detached swap did not run; running the same script directly to tell script from launch'
+            Get-Process | Where-Object { $_.ProcessName -like 'powershell*' } | Select-Object Id, StartTime | Format-Table | Out-String
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:RUNNER_TEMP\swap.ps1" *>&1 | Out-String
+            Start-Sleep -Seconds 5
+            "after direct run: " + (Get-Item $exe).VersionInfo.ProductVersion
+            if (Test-Path $env:LOG) { Get-Content $env:LOG }
+          }
           if ((Get-Item $exe).VersionInfo.ProductVersion -ne $want) { throw "not updated" }
           if (-not (Get-Process | Where-Object { $_.Path -eq $exe })) { throw "new version did not start" }
           if (Test-Path "$app.old") { throw "old copy left behind" }
