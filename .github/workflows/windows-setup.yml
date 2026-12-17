@@ -1,0 +1,44 @@
+# The app's own setup on a fresh Windows machine: Node.js, Claude Code, video engine, a test export.
+# Uses the released app's code (from its app.asar) without the Skool login. Run by hand from the Actions tab.
+name: Windows setup test
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to test (empty = latest)
+        required: false
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install with install.ps1
+        shell: powershell
+        env:
+          DOTONAI_NO_OPEN: '1'
+          DOTONAI_RELEASE_URL: ${{ inputs.tag && format('https://github.com/dotonai/studio/releases/download/{0}', inputs.tag) || '' }}
+        run: |
+          if (-not $env:DOTONAI_RELEASE_URL) { Remove-Item Env:DOTONAI_RELEASE_URL }
+          .\install.ps1
+      - name: Unpack the app's code and get the test tools
+        shell: bash
+        run: |
+          APP="$LOCALAPPDATA/Programs/Dot on AI Studio"
+          npx --yes @electron/asar extract "$APP/resources/app.asar" "$RUNNER_TEMP/app"
+          cd "$RUNNER_TEMP/app" && npm i --no-save --no-audit --no-fund electron@$(node -p "require('./package.json').devDependencies?.electron || require('./package.json').dependencies?.electron || '45.7.0'") playwright-core
+      - name: Run the setup test
+        shell: bash
+        run: |
+          cp .github/tests/windows-setup.mjs "$RUNNER_TEMP/app/"
+          cd "$RUNNER_TEMP/app" && node windows-setup.mjs . "$LOCALAPPDATA/Programs/Dot on AI Studio/resources/resources" "$GITHUB_WORKSPACE/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-setup
+          path: out/
