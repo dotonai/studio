@@ -10,6 +10,9 @@ on:
       to:
         description: Version tag to update to
         required: true
+      winswap:
+        description: Optional main/winswap.js as base64, to test a new update script before it is released
+        required: false
 permissions:
   contents: read
 jobs:
@@ -45,8 +48,10 @@ jobs:
           $p = Start-Process $exe -PassThru
           Start-Sleep -Seconds 15
           $env:APP = $app; $env:PID_OLD = $p.Id; $env:NEW = "$env:RUNNER_TEMP\new\Dot on AI Studio"
-          # exactly as the app starts it (main/updater.js): node spawns PowerShell with the script as -Command, detached
-          node -e "import('file:///' + process.env.RUNNER_TEMP.replace(/\\/g,'/') + '/newapp/main/winswap.js').then(m => { const ps = m.winSwapScript(Number(process.env.PID_OLD), process.env.APP, 'Dot on AI Studio.exe', process.env.NEW); console.log(ps); require('child_process').spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', ps], {detached: true, stdio: 'ignore', windowsHide: true}).unref(); })"
+          if ('${{ inputs.winswap }}') { [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\newapp\main\winswap.js", [Convert]::FromBase64String('${{ inputs.winswap }}')); 'testing the winswap.js given as input' }
+          $env:LOG = "$env:RUNNER_TEMP\update.log"
+          # exactly as the app starts it (main/updater.js): the script as a .ps1 file with a BOM, powershell -File, detached
+          node -e "import('file:///' + process.env.RUNNER_TEMP.replace(/\\/g,'/') + '/newapp/main/winswap.js').then(m => { const ps = m.winSwapScript(Number(process.env.PID_OLD), process.env.APP, 'Dot on AI Studio.exe', process.env.NEW, process.env.LOG); const f = process.env.RUNNER_TEMP + '/swap.ps1'; require('fs').writeFileSync(f, String.fromCharCode(0xfeff) + ps, 'utf8'); console.log(ps); require('child_process').spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', f], {detached: true, stdio: 'ignore', windowsHide: true}).unref(); })"
           Start-Sleep -Seconds 2
           Stop-Process -Id $p.Id   # the app quits itself after "Restart to update"
           $want = (Get-Content "$env:RUNNER_TEMP\m.json" -Raw | ConvertFrom-Json).version
@@ -55,6 +60,7 @@ jobs:
             if ((Test-Path $exe) -and (Get-Item $exe).VersionInfo.ProductVersion -eq $want -and (Get-Process | Where-Object { $_.Path -eq $exe })) { break }
           }
           "after: " + (Get-Item $exe).VersionInfo.ProductVersion
+          if (Test-Path $env:LOG) { '--- update.log'; Get-Content $env:LOG }
           if ((Get-Item $exe).VersionInfo.ProductVersion -ne $want) { throw "not updated" }
           if (-not (Get-Process | Where-Object { $_.Path -eq $exe })) { throw "new version did not start" }
           if (Test-Path "$app.old") { throw "old copy left behind" }
