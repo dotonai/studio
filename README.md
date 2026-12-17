@@ -25,7 +25,7 @@ The app opens and sets up the rest itself on first launch: Node.js, the video en
 |---|---|
 | The app | `~/Applications/Dot on AI Studio.app` |
 | Your videos | `~/Dot on AI Studio/Videos` (normal folders you can open in Finder) |
-| Video engine (Remotion, about 700 MB) | `~/Dot on AI Studio/.engine` |
+| Video engine (Remotion, about 1 GB) | `~/Dot on AI Studio/.engine` |
 | Node.js (only for this app) and settings | `~/Library/Application Support/Dot on AI Studio` |
 
 No password, no `sudo`. The AI is your own Claude plan (Pro or Max).

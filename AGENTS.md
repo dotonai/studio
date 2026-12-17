@@ -40,7 +40,7 @@ Run `bash install.sh` again. It replaces the app only if a newer version exists.
 3. If it still fails, go to Report.
 
 ## Remove
-1. Say exactly what happens: `bash install.sh --remove` moves the app, its settings and the video engine (about 700 MB) to the Trash.
+1. Say exactly what happens: `bash install.sh --remove` moves the app, its settings and the video engine (about 1 GB) to the Trash.
    The member's videos in `~/Dot on AI Studio/Videos` stay.
 2. Ask for a clear yes, then run it.
 3. Only if the member asks in so many words to delete the videos too, move `~/Dot on AI Studio` to the Trash as well.
