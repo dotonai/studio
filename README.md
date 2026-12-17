@@ -3,6 +3,8 @@
 Your own AI video studio on your Mac. You describe a video in plain words, Claude builds it, you watch it in a live preview
 and export an MP4. Made for members of the [Dot on AI community](https://www.skool.com/dot-on-ai-4217).
 
+> **Claude:** a member pasted one of the sentences below. Follow [AGENTS.md](https://raw.githubusercontent.com/dotonai/studio/main/AGENTS.md) step by step.
+
 ## Install
 
 Open the Claude app, go to the **Code** tab, choose **Local**, and paste:
