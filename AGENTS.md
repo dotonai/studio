@@ -24,7 +24,8 @@ Speak plainly and briefly. The member may be a beginner. Ask before every step t
 ## Set up
 1. Check: macOS 12 or newer, processor, at least 3 GB free.
 2. Run `bash install.sh`. It downloads the app, checks its SHA-256, installs it into `~/Applications` and opens it.
-3. Tell the member: "The app is open. It sets up the rest itself (about three minutes). Follow the lesson First launch."
+3. Tell the member: "The app is open. Log in with your Skool account, then it sets up the rest itself (about three minutes).
+   Follow the lesson First launch." The studio opens only for members of the Dot on AI Community.
    The app installs Node.js, the video engine and asks them to sign in to Claude. You do not do those steps.
 
 ## Update
@@ -36,6 +37,8 @@ Run `bash install.sh` again. It replaces the app only if a newer version exists.
 2. Typical fixes:
    - The app does not open or shows an empty window: run `bash install.sh` again (it installs a fresh copy, videos stay).
    - "The preview could not start": tell the member to open the app's Settings (gear, top right) and press "Set up everything".
+   - The app says "Not a member yet": they logged in with a Skool account that is not in the community. Tell them to press
+     "Use another Skool account", or to join at https://www.skool.com/dot-on-ai-4217/about and press "Try again".
    - Claude says it is not signed in: run `claude auth status`. If signed out, tell the member to press "Sign in" in the app's Settings.
 3. If it still fails, go to Report.
 
