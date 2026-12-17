@@ -51,7 +51,7 @@ jobs:
           if ('${{ inputs.winswap }}') { [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\newapp\main\winswap.js", [Convert]::FromBase64String('${{ inputs.winswap }}')); 'testing the winswap.js given as input' }
           $env:LOG = "$env:RUNNER_TEMP\update.log"
           # exactly as the app starts it (main/updater.js): the script as a .ps1 file with a BOM, powershell -File, detached
-          node -e "import('file:///' + process.env.RUNNER_TEMP.replace(/\\/g,'/') + '/newapp/main/winswap.js').then(m => { const ps = m.winSwapScript(Number(process.env.PID_OLD), process.env.APP, 'Dot on AI Studio.exe', process.env.NEW, process.env.LOG); const f = process.env.RUNNER_TEMP + '/swap.ps1'; require('fs').writeFileSync(f, String.fromCharCode(0xfeff) + ps, 'utf8'); console.log(ps); const out = require('fs').openSync(process.env.RUNNER_TEMP + '/swap.out', 'a'); const c = require('child_process').spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', f], {detached: true, stdio: ['ignore', out, out], windowsHide: true}); console.log('swap pid', c.pid); c.unref(); })"
+          node -e "import('file:///' + process.env.RUNNER_TEMP.replace(/\\/g,'/') + '/newapp/main/winswap.js').then(m => { const ps = m.winSwapScript(Number(process.env.PID_OLD), process.env.APP, 'Dot on AI Studio.exe', process.env.NEW, process.env.LOG); const f = process.env.RUNNER_TEMP + '/swap.ps1'; require('fs').writeFileSync(f, String.fromCharCode(0xfeff) + ps, 'utf8'); console.log(ps); if (m.winLaunch) { const [cmd, args, opts] = m.winLaunch(f); const c = require('child_process').spawn(cmd, args, opts); console.log('launched as the app does (winLaunch)', c.pid); c.unref(); } else { const out = require('fs').openSync(process.env.RUNNER_TEMP + '/swap.out', 'a'); const c = require('child_process').spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', f], {detached: true, stdio: ['ignore', out, out], windowsHide: true}); console.log('swap pid (old launch)', c.pid); c.unref(); } })"
           $perr = $null; [void][System.Management.Automation.Language.Parser]::ParseFile("$env:RUNNER_TEMP\swap.ps1", [ref]$null, [ref]$perr); 'parse errors: ' + @($perr).Count; $perr | ForEach-Object { $_.ToString() }
           Start-Sleep -Seconds 2
           Stop-Process -Id $p.Id   # the app quits itself after "Restart to update"
@@ -70,6 +70,7 @@ jobs:
             Start-Sleep -Seconds 5
             "after direct run: " + (Get-Item $exe).VersionInfo.ProductVersion
             if (Test-Path $env:LOG) { Get-Content $env:LOG }
+            throw 'detached swap did not run (the script itself works when run directly)'
           }
           if ((Get-Item $exe).VersionInfo.ProductVersion -ne $want) { throw "not updated" }
           if (-not (Get-Process | Where-Object { $_.Path -eq $exe })) { throw "new version did not start" }
