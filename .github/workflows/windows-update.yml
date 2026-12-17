@@ -34,7 +34,7 @@ jobs:
           curl -fsSL "$B/manifest.json" -o "$RUNNER_TEMP/m.json"
           NAME=$(node -p "require(process.argv[1]).packages.find(p=>p.platform==='win32').name" "$RUNNER_TEMP/m.json")
           curl -fsSL "$B/$NAME" -o "$RUNNER_TEMP/new.zip"
-          mkdir -p "$RUNNER_TEMP/new" && cd "$RUNNER_TEMP/new" && tar -xf ../new.zip
+          mkdir -p "$RUNNER_TEMP/new" && unzip -q "$RUNNER_TEMP/new.zip" -d "$RUNNER_TEMP/new"
           npx --yes @electron/asar extract "$RUNNER_TEMP/new/Dot on AI Studio/resources/app.asar" "$RUNNER_TEMP/newapp"
       - name: Start the old app, update it the way the app does
         shell: powershell
